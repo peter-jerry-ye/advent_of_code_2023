@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+        with:
+          version: latest
+      - run: moon version --all
+      - run: moon fmt --check
+      - name: Check and test Wasm
+        run: |
+          moon check --target wasm --deny-warn
+          moon test --target wasm --deny-warn
+      - name: Check and test Native
+        run: |
+          moon check --target native --deny-warn
+          moon test --target native --deny-warn
